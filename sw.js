@@ -1,6 +1,6 @@
-const CACHE = "forera-v48";
+const CACHE = "forera-v42";
 const CORE = ["./", "./index.html", "./offline.html", "./manifest.webmanifest", "./favicon.ico", "./forera-logo.png", "./forera-logo-t.png", "./forera-banner.png", "./eshraq-logo.png", "./zaeem-logo.png", "./sundus-logo.png", "./dimashqi-logo.png",
-  "./icon-192.png", "./icon-512.png", "./maskable-512.png", "./apple-touch-icon.png"];
+  "./icon-192.png", "./icon-512.png", "./maskable-512.png", "./apple-touch-icon.png", "./bg-space.jpg", "./ic-delivery.png", "./ic-buy.png", "./ic-ride.png", "./ic-orders.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
