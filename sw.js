@@ -1,4 +1,4 @@
-const CACHE = "forera-v51";
+const CACHE = "forera-v54";
 const CORE = ["./", "./index.html", "./offline.html", "./manifest.webmanifest", "./favicon.ico", "./forera-logo.png", "./forera-logo-t.png", "./forera-banner.png", "./eshraq-logo.png", "./zaeem-logo.png", "./sundus-logo.png", "./dimashqi-logo.png",
   "./icon-192.png", "./icon-512.png", "./maskable-512.png", "./apple-touch-icon.png"];
 
@@ -25,7 +25,7 @@ self.addEventListener("fetch", e => {
   if (req.mode === "navigate") {
     e.respondWith((async () => {
       try {
-        const r = (await e.preloadResponse) || (await fetch(req));
+        const r = (await e.preloadResponse) || (await fetch(req,{cache:"no-cache"}));
         const c = await caches.open(CACHE); c.put("./index.html", r.clone());
         return r;
       } catch (_) {

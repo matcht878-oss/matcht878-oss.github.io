@@ -447,7 +447,7 @@ statusHtml(o)+installHtml()+
 '<div class="rgrid">'+show.map(rcard).join("")+'</div>'+
 (extra>0?'<button class="more" data-go="rests">عرض المزيد ('+extra+' مكان إضافي)</button>':'')+
 '<div class="grid" style="margin-top:14px">'+'<button class="svc wide hi" data-go="owners"><span class="ic"><svg viewBox="0 0 64 64" aria-hidden="true"><rect x="10" y="28" width="44" height="26" rx="3" fill="#ffe9a8"/><path d="M6 28L11 10h42l5 18z" fill="#c8262d"/><path d="M19 10l-3 18M29 10l-1 18M39 10l1 18M49 10l3 18" stroke="#fff" stroke-width="3"/><rect x="26" y="38" width="12" height="16" rx="2" fill="#14307a"/><rect x="14" y="36" width="9" height="9" rx="2" fill="#9fc4ff"/><rect x="41" y="36" width="9" height="9" rx="2" fill="#9fc4ff"/></svg></span><b>لأصحاب المطاعم</b><span>انضم لفوريرا</span></button>'+'</div>'+
-'<div class="trust"><div>'+I_BOLT+' توصيل سريع</div><div>'+I_SHIELD+' أمان وموثوقية</div><div>'+I_HEAD+' دعم فني</div></div></main>'}
+'<div class="trust"><div>'+I_BOLT+' توصيل سريع</div><div>'+I_SHIELD+' أمان وموثوقية</div><div>'+I_HEAD+' دعم فني</div></div><p style="text-align:center;font-size:11px;color:#6b7280;margin:10px 0 80px">النسخة 54</p></main>'}
 function mapBox(id,lbl,cls){var p=draft.pts[id];
 return'<label>'+lbl+'</label><div class="map" data-mapid="'+id+'" data-mapcls="'+(cls||"")+'" role="application" aria-label="'+lbl+'"></div><div class="maphint">اضغط على الخريطة لتحديد المكان</div>'+
 '<button class="btn ghost sm" style="margin-top:8px" data-loc="'+id+'">موقعي الحالي</button>'+(p?' <span class="tag">تم التحديد</span>':'')}
@@ -566,7 +566,7 @@ function shopView(){var p=curShop;if(p.prods)kzEnsure(p);return head(p.n,1)+'<ma
 '<button class="btn" style="margin-bottom:6px" data-oshop>اطلب من '+p.n+'</button>'+
 '<p class="maphint">اضغط على أي صورة لتكبيرها</p>'+
 (p.prods?'<div class="pnote">'+p.note+'</div><div class="pgrid">'+p.prods.map(kzTile).join("")+'</div>':'')+p.secs.map(function(x){return'<h3 class="gh">'+x.ic+' '+x.t+'</h3><img class="gimg" src="'+x.img+'" alt="'+x.t+' – '+p.n+'" loading="lazy">'}).join("")+
-(p.prods?kzBar():'')+(p.phone?'<div class="grid" style="margin:16px 0 6px"><a class="btn ghost" href="tel:'+p.phone+'">اتصال بالمحل</a><a class="btn ghost" href="https://wa.me/2'+p.phone+'" target="_blank" rel="noopener">واتساب</a></div>':'')+
+(p.prods?kzBar():'')+PHONES.map(function(n){return'<div class="grid" style="margin:12px 0 0"><a class="btn ghost" href="tel:'+n+'">اتصال '+n+'</a><a class="btn ghost" href="https://wa.me/2'+n+'" target="_blank" rel="noopener">واتساب '+n+'</a></div>'}).join("")+
 '<button class="btn y" style="margin:6px 0 14px" data-oshop>اطلب من '+p.n+'</button></main>'}
 function perfsView(){return head("اكسسوارات وعطور",1)+'<main>'+PERFS.map(function(k){var p=PAGES[k];return'<button class="rest" data-shop="'+k+'"><span class="rlogo"><img class="shthumb" src="'+p.logo+'" alt="'+p.n+'"></span><span class="rinfo"><b>'+p.n+'</b><span>'+p.sub+'</span><span class="rcta">عرض الصور والطلب ←</span></span></button>'}).join("")+'</main>'}
 function roastsView(){return head("محمصات وبن",1)+'<main>'+ROASTS.map(function(k){var p=PAGES[k];return'<button class="rest" data-shop="'+k+'"><span class="rlogo"><img class="shthumb" src="'+p.logo+'" alt="'+p.n+'"></span><span class="rinfo"><b>'+p.n+'</b><span>'+p.sub+'</span><span class="rcta">عرض صور المحل والطلب ←</span></span></button>'}).join("")+'</main>'}
@@ -641,9 +641,15 @@ if("serviceWorker" in navigator){window.addEventListener("load",function(){navig
 </script>
 <script>
 /* فتح واتساب مباشرة داخل التطبيق على أندرويد بدون ما يظهر كروم */
+/* رسالة الواتساب من الشريط السفلي ومن صفحات المحلات تحمل اختيارات العميل الحالية */
+function barMsg(){var base="السلام عليكم، عايز أطلب من فوريرا",d=typeof draft!=="undefined"?draft:null;if(!d||!d.type)return base;var L=[base];
+try{if(d.type==="buy"){var wi=waItems(d.items);if(!wi)return base;L.push("الشراء من: "+shopName(d));L.push(wi);var pri=(d.items||[]).filter(function(i){return i.n&&i.n.trim()&&i.p});if(pri.length)L.push("إجمالي الأصناف: "+kzFmt(pri.reduce(function(x,i){return x+i.p*(parseInt(i.q,10)||1)},0))+" ج (غير شامل التوصيل)")}
+else if(d.type==="delivery"&&d.desc)L.push("الطلب: "+d.desc);else if(d.type==="ride"&&d.veh)L.push("المركبة: "+d.veh);else return base}catch(e){return base}
+return L.join("\n")}
+function waFill(a){var h=a.getAttribute("href"),m=/^(https:\/\/wa\.me\/\d+)(\?text=.*)?$/.exec(h);if(!m)return;var inBar=a.closest&&a.closest(".call"),t=barMsg();if(inBar||(!m[2]&&t.indexOf("\n")>-1))a.setAttribute("href",m[1]+"?text="+encodeURIComponent(t))}
 function waNative(u){var m=/^https:\/\/wa\.me\/(\d+)(?:\?text=(.*))?$/.exec(u);if(!m||!/Android/i.test(navigator.userAgent))return u;return"whatsapp://send?phone="+m[1]+(m[2]?"&text="+m[2]:"")}
 function openWa(u){location.href=waNative(u)}
-document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a)return;var n=waNative(a.getAttribute("href"));if(n!==a.getAttribute("href")){e.preventDefault();location.href=n}},true);
+document.addEventListener("click",function(e){var a=e.target.closest&&e.target.closest('a[href^="https://wa.me/"]');if(!a)return;waFill(a);var n=waNative(a.getAttribute("href"));if(n!==a.getAttribute("href")){e.preventDefault();location.href=n}},true);
 </script>
 <script>
 /* زرار الرجوع في التليفون = زرار الرجوع داخل التطبيق */
